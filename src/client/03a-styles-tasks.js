@@ -86,7 +86,8 @@ const TASKS_CSS = `
   border-color: color-mix(in srgb, var(--agy-cyan) 42%, transparent);
   color: var(--agy-cyan);
 }
-.dsh-agy-status-pill.queued {
+.dsh-agy-status-pill.queued,
+.dsh-agy-status-pill.waiting {
   background: color-mix(in srgb, var(--agy-amber) 14%, transparent);
   border-color: color-mix(in srgb, var(--agy-amber) 42%, transparent);
   color: var(--agy-amber);

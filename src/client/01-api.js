@@ -551,5 +551,8 @@ function ActivityIcon({ kind }) {
   if (kind === "subagent") {
     return h("svg", common, h("circle", { cx: "5", cy: "5", r: "2" }), h("circle", { cx: "11.5", cy: "11", r: "2" }), h("path", { d: "M6.5 6.5L10 9.5" }));
   }
+  if (kind === "question") {
+    return h("svg", common, h("circle", { cx: "8", cy: "8", r: "5.5" }), h("path", { d: "M6.3 6.3a1.8 1.8 0 0 1 3.4.7c0 1.2-1.7 1.5-1.7 2.5M8 11.8v.2" }));
+  }
   return h("svg", common, h("path", { d: "M4.5 2.5H10L12.5 5V13.5H4.5V2.5Z" }), h("path", { d: "M6.5 8H10.5M6.5 10.5H9.5" }));
 }

@@ -1,6 +1,6 @@
 # dsh-antigravity-mode
 
-DeepSeek Harness 原生插件（v1.2）：在模式下拉菜单中提供 **「Antigravity 模式」**，在左侧边栏增加 **「Antigravity」** 管理台。DeepSeek 定位为**协调者与意图转达者**（只转达用户意图与用户明确给出的约束/禁止事项，不自行制定验收框架，不向 Antigravity 堆叠要求，也不塞实现步骤、文件级方案或技术选型），默认把**验收、发布、命名、技术判断**及单任务编码、研究、检索、勘察、构建、测试与验证直接交由本机 Antigravity 负责；支持同一 DSH 会话多智能体并发、工作区文件级写冲突保护、实时进度/红绿 diff、以及**默认关闭**的可选可逆脱敏与敏感任务可审计拆分通道。
+DeepSeek Harness 原生插件（v1.3）：在模式下拉菜单中提供 **「Antigravity 模式」**，在左侧边栏增加 **「Antigravity」** 管理台。DeepSeek 定位为**协调者与意图转达者**（只转达用户意图与用户明确给出的约束/禁止事项，不自行制定验收框架，不向 Antigravity 堆叠要求，也不塞实现步骤、文件级方案或技术选型），默认把**验收、发布、命名、技术判断**及单任务编码、研究、检索、勘察、构建、测试与验证直接交由本机 Antigravity 负责；任务执行中 Antigravity 发起的需求核对提问直接交给用户本人回答（不经 DeepSeek 转述、改写或代答）；支持同一 DSH 会话多智能体并发、工作区文件级写冲突保护、实时进度/红绿 diff、以及**默认关闭**的可选可逆脱敏与敏感任务可审计拆分通道。
 
 ## 安装
 
@@ -15,7 +15,7 @@ DeepSeek Harness 原生插件（v1.2）：在模式下拉菜单中提供 **「An
 1. 打开 DeepSeek Harness 桌面端，在左侧栏进入 **「插件」** → **「添加插件」** → **「安装第三方插件」**。
 2. 在「包名或地址」中填入 Release 安装包直链：
    ```text
-   https://github.com/Ringophilia/dsh-antigravity-mode/releases/download/v1.2.0/dsh-antigravity-mode-1.2.0.tgz
+   https://github.com/Ringophilia/dsh-antigravity-mode/releases/download/v1.3.0/dsh-antigravity-mode-1.3.0.tgz
    ```
    （也可从 [GitHub Releases](https://github.com/Ringophilia/dsh-antigravity-mode/releases) 下载 `.tgz` 后填入本机绝对路径离线安装，或直接填入仓库地址 `https://github.com/Ringophilia/dsh-antigravity-mode`。）
 3. 点击 **「安装」**，完成后重启 DeepSeek Harness 即可在模式下拉菜单选择 **「Antigravity 模式」**。
@@ -24,10 +24,10 @@ DeepSeek Harness 原生插件（v1.2）：在模式下拉菜单中提供 **「An
 
 ```sh
 # 桌面端 profile
-dsh plugin --profile desktop add "https://github.com/Ringophilia/dsh-antigravity-mode/releases/download/v1.2.0/dsh-antigravity-mode-1.2.0.tgz"
+dsh plugin --profile desktop add "https://github.com/Ringophilia/dsh-antigravity-mode/releases/download/v1.3.0/dsh-antigravity-mode-1.3.0.tgz"
 
 # Web / CLI profile
-dsh plugin --profile web add "https://github.com/Ringophilia/dsh-antigravity-mode/releases/download/v1.2.0/dsh-antigravity-mode-1.2.0.tgz"
+dsh plugin --profile web add "https://github.com/Ringophilia/dsh-antigravity-mode/releases/download/v1.3.0/dsh-antigravity-mode-1.3.0.tgz"
 ```
 
 ### 方式三：源码本地链接（开发模式）
@@ -51,22 +51,28 @@ npm run install:desktop
    - **显式等待方式**：如需同步等结果，派发时传 `wait: true` 或 `wait_seconds > 0`（最长 300s），或后续调用 `antigravity_status(task_id: "...", wait_seconds: 60)` / `antigravity_delegate_status(run_id: "...", wait_seconds: 60)`；内联结算后不会再发重复通知。
    - **如何关闭事件通知**：单次派发传 `notify: false`；会话/全局永久关闭可在左侧「Antigravity」控制台关闭 **「事件驱动完成通知」** 开关，或在 `settings.json` 中设置 `"eventNotifications": false`（退回原有阻塞/轮询模式）。
    - **隐私与落盘纪律**：未脱敏原文与还原后的真值绝不写入状态文件、后台任务进度/标签或事件通知。
-2. **多智能体并发与文件级冲突保护**：
+2. **Antigravity 提问直达用户（不经 DeepSeek 转述或代答）**：
+   - **何时提问**：完全尊重 Antigravity 原生需求核对判断（仅在 Antigravity 主动发起提问时弹出，绝不强行提问）；本机无人值守侦察单元强制关闭交互提问。用户也可在聊天输入框快捷弹层或左侧「Antigravity」控制台通过 **「提问直达用户」** 开关按当前会话或全局关闭。
+   - **提问如何传递与呈现**：通过 Agent Client Protocol (`agy acp --stdio`) 与宿主提问桥在 Node.js 宿主层直接承接 Antigravity 的需求核对提问（及非 YOLO 模式下的执行授权确认），优先在 DeepSeek Harness 对话框底部原生问答卡片中把原问题与推荐选项直接交给用户本人作答，**并将用户的原话（单选、多选、自定义输入或自由文本）原样回传给 Antigravity**——全程不经过 DeepSeek 大模型转述、改写或代答。
+   - **多端互斥与并发排队**：状态栏 Dock、工具卡片与任务页列表均同步展示冷静的 `等待回答` 标记；脱敏或持久化允许时，任务详情页也可直接作答并会实时自动收起主对话原生卡片（单次作答原子生效，绝不重复提交）。同会话多任务并发提问时按先进先出（FIFO）队列依次呈现，并在问题标题附带任务短 ID（`#<shortId>`）以便区分。
+   - **超时暂停与自动降级**：等待用户作答期间自动暂停本轮 Antigravity 执行超时倒计时，用户答完或跳过后再恢复计时；当启用非默认自定义 Orchestrator Planner/Executor 参数（需 `--settings`）或遇到不支持该协议的旧版 `agy` CLI 时自动回退传统通道。
+   - **脱敏与隐私保护**：开启脱敏（Purge）时，向用户展示前先把问题与选项中的占位符还原为真实实体，用户补充输入的自定义回答在回传给 Antigravity 前再经过本地可逆脱敏；未开启脱敏（`mask_persistence: true`）时，问题与回答原文严禁写入状态文件、`outputs/*.md` 日志或后台通知。
+3. **多智能体并发与文件级冲突保护**：
    - 同一 DSH 会话可同时运行多个 Antigravity 任务（默认并发上限 `3`，可在管理台或配置调整 `1–8`）；超过上限自动排队（`queued`），并在前面任务结束或中止后自动补位执行，不直接报错。
    - 每个 `antigravity_run` 默认使用独立 Antigravity 会话，上下文互不污染；单任务取消、重试、实时进度与红绿 diff 互不影响。
    - 仅当两个任务修改同一工作区的同一文件时触发冲突保护（预声明可排队或报 `FILE_CONFLICT`，运行期未声明撞车会保护先写方并中止后写方）；修改不同文件或不同工作区的任务完全并行。
-3. **默认直转、脱敏默认关闭与敏感任务可审计拆分（[docs/PURGE-PIPELINE.md](docs/PURGE-PIPELINE.md)）**：
+4. **默认直转、脱敏默认关闭与敏感任务可审计拆分（[docs/PURGE-PIPELINE.md](docs/PURGE-PIPELINE.md)）**：
    - **默认关闭与开启方式**：全新安装默认关闭脱敏（状态栏显示「未脱敏」，等级按钮在未开启时禁用不可误点）；已有旧配置会自动迁移为关闭（除非用户曾明确全局开启）。可在**聊天输入框状态栏、模式弹层或左侧「Antigravity」控制台**打开脱敏开关并选择等级（`L0–L3`，开启后等级才生效），支持保存为**当前会话**或**设为全局默认**，重启后保持。
    - **关闭时单任务直转**：默认路径为 `antigravity_run` 单任务直转（只传递目标、约束、验收标准与禁止事项，不拆分、不脱敏）；关闭脱敏时，`antigravity_delegate` 退化为与 `antigravity_run` 一致的单任务直转（不拆分、不做实体替换，且未脱敏原文绝不写入状态文件、日志或通知）。
    - **开启脱敏时敏感任务才拆分**：开启脱敏后，**普通任务即使脱敏开启也保持单任务直转**（仅做本地可逆实体替换与还原）；只有在**脱敏开启且意图确实敏感**（安全评估、逆向分析或易触发拒答的敏感叙事）时，才按攻击面、工件、阶段或结构拆成只含「要达成的结果 + 验收条件 + 禁止事项」的声明式切片并做表述中性化，同时输出可审计的 `split_audit`（含原始意图摘要、各切片目标与验收条件）。
    - **能做什么**：在脱敏开启时对凭据、客户/产品名、内网主机与私有路径做本地可逆脱敏与镜像写回；框架中性化保留技术细节、目标类型与验收标准原样；T3 拒答时从原始需求重新拆分并重脱敏；无人值守侦察采用非交互权限且空产出只给出结构化原因，不误升脱敏等级。
    - **不保证什么**：本通道**不宣称也不保证能够绕过上游模型的安全策略或内容审查**；T1–T3 重试耗尽后将如实返回 `blocked`，绝不回退发送未脱敏原文。
-4. **Orchestrator 双阶段编排**：支持在控制台与聊天输入框快捷面板分别指定 **Planner（规划）** 与 **Executor（执行）** 的模型及推理强度。
-5. **左侧栏独立「Antigravity」管理台 & 实时流式 Diff**：
+5. **Orchestrator 双阶段编排**：支持在控制台与聊天输入框快捷面板分别指定 **Planner（规划）** 与 **Executor（执行）** 的模型及推理强度。
+6. **左侧栏独立「Antigravity」管理台 & 实时流式 Diff**：
    - 配额监控（`/usage` & `/credits`）、本机用量统计（当前会话与全局累计严格分离）、并发上限与全局策略设置、实时任务/排队卡片、行级红绿 diff 展开与完整 Markdown 日志查看。
-6. **原生模式下拉 & 聊天状态栏 & 工具卡片**：
+7. **原生模式下拉 & 聊天状态栏 & 工具卡片**：
    - 支持聊天窗与侧边栏双向实时同步脱敏开关（默认 `未脱敏` / 开启后 `已脱敏 · Lx`）、脱敏等级（未开启时禁用，`L0–L3` 仅在开启后生效；支持会话持久化与设为全局默认）、严格委派开关，以及多任务并发/排队状态展示与单任务中止。
-7. **附件自动透传**：自动提取当前轮附加图片与文件传给 Antigravity。
+8. **附件自动透传**：自动提取当前轮附加图片与文件传给 Antigravity。
 
 ## Token 用量统计口径
 
@@ -93,6 +99,7 @@ npm run install:desktop
 | 键 | 默认 | 说明 |
 | :--- | :--- | :--- |
 | `eventNotifications` | `true` | 事件驱动完成通知总开关；设为 `false` 关闭事件通知并退回原有阻塞/轮询模式 |
+| `interactiveQuestions` | `true` | Antigravity 提问直达用户总开关；开启时任务中需求核对提问直接交由用户本人回答，设为 `false` 则不弹出中途交互提问 |
 | `defaultWaitSeconds` | `180` | 显式传 `wait: true`、关闭事件通知或宿主降级阻塞模式时的默认等待上限（秒，≤300） |
 | `maxConcurrentTasks` | `3` | 单会话并发任务上限（1–8），超限自动排队 |
 | `fileConflictPolicy` | `queue` | 同工作区同文件冲突策略：`queue`（排队）或 `error`（直接报 `FILE_CONFLICT`） |

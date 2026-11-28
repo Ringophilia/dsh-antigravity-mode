@@ -239,6 +239,7 @@ function AntigravityDashboard({ openNewAntigravitySession, openTasksPage }) {
     permissionMode: "yolo",
     strictDelegation: false,
     delegateResearch: true,
+    interactiveQuestions: true,
     eventNotifications: true,
     maxConcurrentTasks: 3,
     defaultWaitSeconds: 180,
@@ -612,6 +613,25 @@ function AntigravityDashboard({ openNewAntigravitySession, openTasksPage }) {
                   className: "dsh-agy-switch",
                   disabled: busy,
                   onClick: () => patchGlobal({ eventNotifications: defaults.eventNotifications === false }),
+                })
+              ),
+              h(
+                "div",
+                { className: "dsh-agy-toggle-row" },
+                h(
+                  "div",
+                  { className: "dsh-agy-toggle-copy" },
+                  h("span", null, "默认开启提问直达用户"),
+                  h("span", { className: "dsh-agy-toggle-sub" }, "开启后 Antigravity 任务中的需求核对提问直接交给你作答，不经 DeepSeek 转述或代答")
+                ),
+                h("button", {
+                  type: "button",
+                  role: "switch",
+                  "aria-checked": String(defaults.interactiveQuestions !== false),
+                  "data-interactive-questions-toggle": "dashboard",
+                  className: "dsh-agy-switch",
+                  disabled: busy,
+                  onClick: () => patchGlobal({ interactiveQuestions: defaults.interactiveQuestions === false }),
                 })
               ),
               h(

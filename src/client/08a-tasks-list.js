@@ -69,7 +69,8 @@ function matchesTaskSearch(task, query) {
     || String(task?.prompt_preview || "").toLowerCase().includes(q);
 }
 
-function statusPillClass(status) {
+function statusPillClass(status, pendingQuestion = null) {
+  if (status === "running" && pendingQuestion) return "dsh-agy-status-pill waiting";
   if (status === "running" || status === "queued" || status === "completed" || status === "failed" || status === "partial") {
     return "dsh-agy-status-pill " + status;
   }
@@ -79,6 +80,7 @@ function statusPillClass(status) {
 function taskStatusLabel(task) {
   if (!task) return "-";
   if (task.status === "queued") return `排队中 #${task.queue_position || 1}`;
+  if (task.status === "running" && task.pending_question) return "等待回答";
   return statusBadgeText(task.status, task.status === "running");
 }
 
@@ -255,7 +257,7 @@ function renderTasksListView({
                 h(
                   "div",
                   { className: "dsh-agy-task-row-main" },
-                  h("span", { className: statusPillClass(t.status) }, taskStatusLabel(t)),
+                  h("span", { className: statusPillClass(t.status, t.pending_question) }, taskStatusLabel(t)),
                   h("span", { className: "dsh-agy-task-id-mono" }, t.task_id),
                   h("span", { className: "dsh-agy-task-summary-text", title: t.prompt_preview || "" }, t.prompt_preview || "(无摘要)")
                 ),

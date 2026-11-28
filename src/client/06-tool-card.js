@@ -100,6 +100,8 @@ function AntigravityToolCard(props) {
   const status = taskData?.status || (done ? (block?.isError ? "failed" : "completed") : "running");
   const isQueued = status === "queued";
   const isRunning = !isQueued && isActive;
+  const pendingQuestion = isRunning ? (taskData?.pending_question || null) : null;
+  const isWaitingQuestion = Boolean(pendingQuestion);
   const cardStatus = isQueued ? "queued" : (isRunning || phase === "preparing" ? "running" : status);
   const steps = Array.isArray(taskData?.recent_steps) ? taskData.recent_steps : [];
   const fileChanges = Array.isArray(taskData?.file_changes) ? taskData.file_changes : [];
@@ -115,6 +117,8 @@ function AntigravityToolCard(props) {
     : "";
   const summaryText = isQueued
     ? `${queueDesc}${promptPreview ? ` · ${promptPreview}` : ""}`
+    : isWaitingQuestion
+    ? `等待你直接回答提问（${pendingQuestion.count || 1} 个问题）`
     : isRunning
     ? lastInfo.plain || promptPreview || "正在调起本地 Antigravity…"
     : promptPreview || taskData?.model || "";
@@ -190,7 +194,7 @@ function AntigravityToolCard(props) {
           ? h("span", { "data-tool-card-tokens": "true", title: usageView.tooltip }, usageView.inlineText)
           : (done && !isRunning && !isQueued ? h("span", { "data-tool-card-tokens": "true", title: usageView.tooltip }, "Token -") : null),
         taskData?.total_steps > 0 ? h("span", null, `${taskData.total_steps} 步`) : null,
-        h("span", null, statusBadgeText(status, isRunning)),
+        h("span", isWaitingQuestion ? { className: "dsh-agy-status-pill waiting" } : null, statusBadgeText(status, isRunning, isWaitingQuestion)),
         (isRunning || isQueued) && (taskData?.task_id || sessionId)
           ? h(
               "button",

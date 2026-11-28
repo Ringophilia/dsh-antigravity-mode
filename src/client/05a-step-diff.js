@@ -1,4 +1,5 @@
-function statusBadgeText(status, isRunning) {
+function statusBadgeText(status, isRunning, isWaitingQuestion = false) {
+  if (isWaitingQuestion && (isRunning || status === "running")) return "等待回答";
   if (status === "queued") return "排队中";
   if (isRunning || status === "running") return "执行中";
   if (status === "completed") return "已完成";

@@ -79,6 +79,7 @@ function AntigravityModeDock({ sessionId, sessions, openDashboard, openTasksPage
   const isSelectedRunning = selectedTask?.status === "running";
   const isSelectedQueued = selectedTask?.status === "queued";
   const isSelectedActive = isSelectedRunning || isSelectedQueued;
+  const selectedPendingQuestion = isSelectedRunning ? (selectedTask?.pending_question || null) : null;
 
   react.useEffect(() => {
     setSelectedDiffKey("");
@@ -217,12 +218,15 @@ function AntigravityModeDock({ sessionId, sessions, openDashboard, openTasksPage
           concurrencyText
         ),
         cfg.strictDelegation ? h("span", { className: "dsh-agy-dock-chip warn dsh-agy-dock-strict" }, "严格委派") : null,
+        selectedPendingQuestion ? h("span", { className: "dsh-agy-dock-chip warn", "data-agy-dock-waiting": "true" }, "等待回答") : null,
         isSelectedActive
           ? h(
               "span",
               { className: "dsh-agy-dock-ticker", "data-agy-dock-ticker": "true", title: stepText },
               isSelectedQueued
                 ? `排队中 · 第 ${selectedTask.queue_position || 1} 位 · ${formatShortTaskId(selectedTaskId)}${stepText ? ` · ${stepText}` : ""}`
+                : selectedPendingQuestion
+                ? `等待你回答 · ${formatShortTaskId(selectedTaskId)} · 共 ${selectedPendingQuestion.count || 1} 题`
                 : `执行中 · ${formatShortTaskId(selectedTaskId)}${selectedTask?.total_steps ? ` · 第 ${selectedTask.total_steps} 步` : ""}${stepText ? ` · ${stepText}` : ""}`
             )
           : null
@@ -327,7 +331,11 @@ function AntigravityModeDock({ sessionId, sessions, openDashboard, openTasksPage
                 activeTasks.map((t) => {
                   const isSel = t.task_id === selectedTaskId;
                   const stepsCount = Number(t.total_steps || (Array.isArray(t.recent_steps) ? t.recent_steps.length : 0));
-                  const stLabel = t.status === "queued" ? `排队#${t.queue_position || 1}` : "运行";
+                  const stLabel = t.status === "queued"
+                    ? `排队#${t.queue_position || 1}`
+                    : t.pending_question
+                    ? "等待回答"
+                    : "运行";
                   return h(
                     "button",
                     {
@@ -392,6 +400,19 @@ function AntigravityModeDock({ sessionId, sessions, openDashboard, openTasksPage
               : null
           )
         )
+      : null,
+    selectedPendingQuestion
+      ? (selectedPendingQuestion.channel === "native"
+        ? h(
+            "div",
+            { className: "dsh-agy-dock-question-hint", "data-agy-question-hint": "native" },
+            `Antigravity 正在等待你的直接回答（${selectedPendingQuestion.count || 1} 题），请在下方问答卡片作答`
+          )
+        : h(AntigravityQuestionCard, {
+            pendingQuestion: selectedPendingQuestion,
+            sessionId,
+            compact: true,
+          }))
       : null,
     isSelectedRunning && selectedSteps.length > 0
       ? h(

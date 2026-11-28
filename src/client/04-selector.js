@@ -405,6 +405,25 @@ function AntigravitySelector({ sessionId, sessions, openDashboard }) {
           ),
           h(
             "div",
+            { className: "dsh-agy-toggle-row" },
+            h(
+              "div",
+              { className: "dsh-agy-toggle-copy" },
+              h("span", null, "提问直达用户（不经 DeepSeek 转述或代答）"),
+              h("span", { className: "dsh-agy-toggle-sub" }, "Antigravity 需要核对需求时直接弹出给你作答并原样回传")
+            ),
+            h("button", {
+              type: "button",
+              role: "switch",
+              "aria-checked": String(cfg.interactiveQuestions !== false),
+              "data-interactive-questions-toggle": "selector",
+              className: "dsh-agy-switch",
+              disabled: busy,
+              onClick: () => patchConfig({ interactiveQuestions: cfg.interactiveQuestions === false }),
+            })
+          ),
+          h(
+            "div",
             { className: "dsh-agy-section" },
             h("span", { className: "dsh-agy-label" }, "委派脱敏（Purge）"),
             h(

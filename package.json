@@ -1,6 +1,6 @@
 {
   "name": "dsh-antigravity-mode",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "DeepSeek Harness native mode plugin for delegating tasks to Antigravity CLI with sidebar dashboard, quota tracking, live tool cards, attachment pass-through, strict-delegation controls, and a reversible redaction/splitting pipeline.",
   "license": "MIT",
   "author": "Ringophilia",

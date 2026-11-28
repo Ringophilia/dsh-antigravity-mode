@@ -1,6 +1,10 @@
 const LIFECYCLE_LABELS = {
   queued: "加入排队",
   started: "开始运行",
+  question_asked: "等待用户回答",
+  question_answered: "用户已回答",
+  question_skipped: "用户跳过提问",
+  question_resolved: "提问结束",
   retrying_connection: "重连代理",
   print_timeout: "超时截断",
   model_fallback: "模型回落",
@@ -66,7 +70,7 @@ function renderTaskDetailView({
           "← 返回列表"
         ),
         h("span", { className: "dsh-agy-task-id-mono" }, detail.task_id),
-        h("span", { className: statusPillClass(detail.status) }, taskStatusLabel(detail)),
+        h("span", { className: statusPillClass(detail.status, detail.pending_question) }, taskStatusLabel(detail)),
         h("span", { className: "dsh-agy-badge" }, formatTaskModelShort(detail))
       ),
       h(
@@ -130,6 +134,13 @@ function renderTaskDetailView({
             ? h("span", { className: "dsh-agy-toggle-sub" }, `等待文件：${detail.conflicting_files.join("、")}`)
             : null
         )
+      : null,
+    isRunning && detail.pending_question
+      ? h(AntigravityQuestionCard, {
+          pendingQuestion: detail.pending_question,
+          sessionId: detail.dsh_session_id || "",
+          onSubmitted: onRefreshDetail,
+        })
       : null,
     h(
       "div",
@@ -286,6 +297,23 @@ function renderTaskDetailView({
           })
         : null
     ),
+    !outputViewer.open && Array.isArray(detail.question_history) && detail.question_history.length > 0 && !detail.mask_persistence
+      ? h(
+          "section",
+          { className: "dsh-agy-panel-card", "data-task-question-history": "true" },
+          h("h3", null, `用户问答记录 (${detail.question_history.length})`),
+          detail.question_history.map((qh, idx) =>
+            h(
+              "div",
+              { key: `qh-${idx}`, className: "dsh-agy-toggle-sub" },
+              `${qh.outcome === "answered" ? "已回答" : qh.outcome === "skipped" ? "已跳过" : qh.outcome === "canceled" ? "已取消" : "未回答"} · ${qh.count || 1} 题` +
+                (Array.isArray(qh.items) && qh.items.length > 0
+                  ? `（${qh.items.map((it) => `${it.question}: ${it.answer}`).join("；")}）`
+                  : "")
+            )
+          )
+        )
+      : null,
     !outputViewer.open && detail.response
       ? h(
           "section",

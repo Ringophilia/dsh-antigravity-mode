@@ -15,6 +15,12 @@ if (args.includes('--version')) {
   process.exit(0)
 }
 
+if (args[0] === 'acp') {
+  const { runFakeAgyAcp } = await import('./fake-agy-acp.mjs')
+  await runFakeAgyAcp(args.slice(1))
+  process.exit(0)
+}
+
 if (args[0] === 'models') {
   if (process.env.FAKE_AGY_MODELS_COUNT_FILE) {
     try {

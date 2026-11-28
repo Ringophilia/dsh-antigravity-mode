@@ -1,4 +1,4 @@
-# 脱敏委派标准流程（Purge Pipeline v1.2）
+# 脱敏委派标准流程（Purge Pipeline v1.3）
 
 面向「DeepSeek Harness → 本机 Antigravity (`agy`)」的委派与调度层。**默认状态下脱敏开关处于关闭（「未脱敏」），系统优先通过 `antigravity_run` 单任务直转**；只有用户主动开启脱敏时，才在本地替换敏感实体并还原结果，且**仅当脱敏开启并判定意图确实敏感时才执行可审计的任务拆分与表述中性化**。
 
@@ -13,6 +13,7 @@
 3. **关闭脱敏时直转**：默认派发路径为单任务直转（`antigravity_run`）；关闭脱敏时调用 `antigravity_delegate` 同样退化为单任务直转（`dispatch_mode: "direct"`），行为与 `antigravity_run` 一致——**不拆分、不做实体替换、不构建镜像，且严格禁止把未脱敏原文写入磁盘状态文件与日志**。
 4. **开启脱敏时仅敏感任务才拆分**：开启脱敏后，普通非敏感任务仍保持单任务直转（`dispatch_mode: "redacted_direct"`），仅执行本地可逆脱敏与结果还原；只有当意图确实敏感（包含安全评估、逆向分析或易触发拒答的攻击/隐匿叙事）时，才执行可审计拆分（`dispatch_mode: "redacted_split"`）与表述中性化。
 5. **协调者角色与决策边界**：DeepSeek 在本模式中仅负责**理解并忠实转达用户意图（及用户明确给出的约束/禁止事项），以及必要的只读核验与结果归纳**，不要自行制定验收框架，也不要向 Antigravity 堆叠要求。当任务涉及「做一个决定」而不是「执行一个已定的决定」时，默认交给 Antigravity 负责，DeepSeek 不自行拍板；验收、发布、命名、技术判断、品牌、产品定位、技术选型、实现方案、目录结构、依赖选择以及编码、研究、检索、勘察、构建、测试与验证均默认由 Antigravity 负责。
+6. **交互提问直达用户与脱敏双向保护**：当 Antigravity 在任务执行中向用户发起需求核对提问（`ask_question`）时，插件在宿主层将问题直接呈递给用户本人回答并原样回传，不经 DeepSeek 转述、改写或代答。若当前会话开启了脱敏，插件先用本地映射表把问题与选项里的占位符还原为真实实体再展示给用户，用户填写的自定义回答在回传给 Antigravity 前先经过 `redactText` 本地脱敏；本机无人值守侦察单元强制 `interactiveQuestions: false`，保持非交互执行。
 
 ### 这套通道能做什么
 
@@ -36,7 +37,7 @@
 
 违反任意一条即视为实现缺陷：
 
-1. `enabled: false`（默认状态）时，不替换实体、不拆分需求，严格执行 `mask_persistence: true`：**未脱敏原文绝不写入 `settings.json`、`tasks.json`、`run.json`、`events.ndjson`、`outputs/*.md`、`diffs/*.json` 或宿主通知**。
+1. `enabled: false`（默认状态）时，不替换实体、不拆分需求，严格执行 `mask_persistence: true`：**未脱敏原文及交互问答（提问标题、选项与用户回答内容）绝不写入 `settings.json`、`tasks.json`、`run.json`、`events.ndjson`、`outputs/*.md`、`diffs/*.json` 或宿主通知**。
 2. `enabled: true` 时进入 `agy` 的每一个字节都先经过 `redactText`。`AntigravityRunner.startTask` 用收到的 prompt 生成 `prompt_preview`，因此**在调用前脱敏**即可同步闭合 `tasks.json`、`outputs/*.md`、`run.json`（含 `split_audit`）与前端卡片路径。
 3. 开启脱敏且意图敏感时的拆分与 T3 重新拆分都发生在**原始需求文本**上，从原始文本重新脱敏，绝不在已脱敏文本上叠加脱敏。
 4. 映射表按 **DSH 会话**单例、只追加（append-only）。同一会话内多个并发或拆分任务共用同一张表，跨切片引用不会错位。

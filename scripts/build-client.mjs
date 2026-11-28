@@ -18,6 +18,7 @@ export const CLIENT_PARTS = [
   '04-selector.js',
   '05a-step-diff.js',
   '05b-dsh-filediff.js',
+  '05c-question-card.js',
   '05-mode-dock.js',
   '06-tool-card.js',
   '07a-usage-panel.js',

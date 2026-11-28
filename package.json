@@ -1,0 +1,71 @@
+{
+  "name": "dsh-antigravity-mode",
+  "version": "1.2.0",
+  "description": "DeepSeek Harness native mode plugin for delegating tasks to Antigravity CLI with sidebar dashboard, quota tracking, live tool cards, attachment pass-through, strict-delegation controls, and a reversible redaction/splitting pipeline.",
+  "license": "MIT",
+  "author": "Ringophilia",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "antigravity",
+    "cordis",
+    "agent",
+    "delegation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ringophilia/dsh-antigravity-mode.git"
+  },
+  "homepage": "https://github.com/Ringophilia/dsh-antigravity-mode#readme",
+  "bugs": {
+    "url": "https://github.com/Ringophilia/dsh-antigravity-mode/issues"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./tools": "./lib/preset-tools.js",
+    "./purge": "./lib/purge/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src",
+    "scripts",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "install:desktop": "node scripts/install-desktop.mjs",
+    "uninstall:desktop": "node scripts/install-desktop.mjs --uninstall"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-tool",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

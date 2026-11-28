@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+*.zip
+SHA256SUMS.txt
+dist/
+release-artifacts/
+.DS_Store
+Thumbs.db
+*.log
